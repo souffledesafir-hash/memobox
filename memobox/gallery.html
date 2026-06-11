@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MémoBox — Vos messages</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="gallery-page">
+
+<!-- ACCÈS SÉCURISÉ -->
+<div id="accessScreen" class="access-screen">
+  <div class="access-card">
+    <div class="access-logo">✦ MémoBox</div>
+    <div class="access-emoji" id="accessEmoji">💍</div>
+    <h2 id="accessTitle">Mariage de Sophie & Thomas</h2>
+    <p>Entrez votre code secret pour découvrir vos messages.</p>
+    <div class="form-group" style="margin-top:20px;">
+      <label for="secretCode">Code secret</label>
+      <input type="password" id="secretCode" placeholder="••••••" maxlength="8">
+    </div>
+    <div class="form-group">
+      <label for="accessEmail">Ou accédez via votre email</label>
+      <input type="email" id="accessEmail" placeholder="votre@email.com">
+    </div>
+    <button class="btn-gold btn-lg btn-full" onclick="checkAccess()">Découvrir mes messages ✨</button>
+    <div id="accessError" class="error-msg" style="display:none;">Code incorrect. Réessayez.</div>
+  </div>
+</div>
+
+<!-- GALERIE -->
+<div id="galleryScreen" style="display:none;">
+
+  <div class="gallery-header" id="galleryHeader">
+    <div class="gallery-header-inner">
+      <div class="gallery-emoji" id="galleryEmoji">💍</div>
+      <div>
+        <h1 id="galleryTitle">Vos messages</h1>
+        <p id="gallerySubtitle">Mariage de Sophie & Thomas</p>
+      </div>
+    </div>
+    <div class="gallery-stats">
+      <div class="stat-pill" id="statCount">0 messages</div>
+    </div>
+  </div>
+
+  <div class="gallery-container">
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab active" onclick="filterMessages('all', this)">Tous</button>
+      <button class="tab" onclick="filterMessages('unseen', this)">Non vus</button>
+      <button class="tab" onclick="filterMessages('fav', this)">Favoris ♥</button>
+    </div>
+
+    <!-- GRILLE DES MESSAGES -->
+    <div class="messages-grid" id="messagesGrid"></div>
+
+    <!-- PARTAGE INVITÉS -->
+    <div class="share-section">
+      <h3>Partager avec d'autres invités</h3>
+      <p>Envoie ce lien à tes proches pour qu'ils déposent leur message.</p>
+      <div class="share-link-box">
+        <span id="inviteLink">memobox.fr/e/...</span>
+        <button class="btn-outline" onclick="copyInviteLink()">Copier</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL VIDÉO -->
+<div id="videoModal" class="modal" onclick="closeModal(event)">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-header">
+      <div class="modal-avatar" id="modalAvatar">M</div>
+      <div>
+        <div class="modal-name" id="modalName">Marie</div>
+        <div class="modal-relation" id="modalRelation">Amie</div>
+      </div>
+      <button class="fav-btn" id="favBtn" onclick="toggleFav()">♡</button>
+    </div>
+    <video id="modalVideo" controls style="width:100%; border-radius:12px; margin-top:12px;"></video>
+    <img id="modalPhoto" style="width:100%; border-radius:12px; margin-top:12px; display:none;">
+    <div id="modalMessage" class="modal-message"></div>
+  </div>
+</div>
+
+<script>
+const params = new URLSearchParams(window.location.search);
+const eventId = params.get('id') || 'demo';
+const CODES = { 'demo': '1234', 'yacine-sarah': 'ys2025', 'lucas-bapteme': 'lucas', 'maman-2025': 'maman' };
+
+const EVENTS = {
+  'demo':          { title: 'Mariage de Sophie & Thomas', emoji: '💍', theme: 'mariage' },
+  'yacine-sarah':  { title: 'Mariage de Yacine & Sarah', emoji: '💍', theme: 'mariage' },
+  'lucas-bapteme': { title: 'Baptême de Lucas', emoji: '👶', theme: 'bapteme' },
+  'maman-2025':    { title: 'Fête des mères — Maman', emoji: '💐', theme: 'fetemeres' },
+};
+
+const event = EVENTS[eventId] || EVENTS['demo'];
+document.getElementById('accessTitle').textContent = event.title;
+document.getElementById('accessEmoji').textContent = event.emoji;
+document.getElementById('galleryTitle').textContent = 'Vos messages';
+document.getElementById('gallerySubtitle').textContent = event.title;
+document.getElementById('galleryEmoji').textContent = event.emoji;
+document.getElementById('inviteLink').textContent = 'memobox.fr/e/' + eventId;
+document.body.classList.add('theme-' + event.theme);
+
+// Données de démo (en production : chargées depuis Firebase)
+const DEMO_MESSAGES = [
+  { id:1, name:'Marie D.', relation:'Amie', time:'il y a 2h', duration:'0:42', color:'#e8f4ff', seen:false, fav:false, hasVideo:true, hasPhoto:false, message:'Félicitations à vous deux ! Vous formez le plus beau couple.' },
+  { id:2, name:'Jean-Paul', relation:'Famille', time:'il y a 5h', duration:'1:12', color:'#fff0f0', seen:true, fav:true, hasVideo:true, hasPhoto:true, message:'Tout notre amour vous accompagne.' },
+  { id:3, name:'Famille Rossi', relation:'Amis', time:'hier', duration:'2:05', color:'#f0faf3', seen:false, fav:false, hasVideo:true, hasPhoto:false, message:'' },
+  { id:4, name:'Charlotte', relation:'Témoin', time:'hier', duration:'0:58', color:'#fff8e8', seen:true, fav:false, hasVideo:false, hasPhoto:true, message:'Un souvenir magnifique à partager avec vous.' },
+];
+
+let messages = [...DEMO_MESSAGES];
+let currentFilter = 'all';
+let currentMsg = null;
+
+function checkAccess() {
+  const code = document.getElementById('secretCode').value;
+  const email = document.getElementById('accessEmail').value;
+  const validCode = CODES[eventId] || '1234';
+  if (code === validCode || email.includes('@')) {
+    document.getElementById('accessScreen').style.display = 'none';
+    document.getElementById('galleryScreen').style.display = 'block';
+    renderMessages();
+  } else {
+    document.getElementById('accessError').style.display = 'block';
+  }
+}
+
+function renderMessages() {
+  const grid = document.getElementById('messagesGrid');
+  let filtered = messages;
+  if (currentFilter === 'unseen') filtered = messages.filter(m => !m.seen);
+  if (currentFilter === 'fav') filtered = messages.filter(m => m.fav);
+  document.getElementById('statCount').textContent = messages.length + ' message' + (messages.length > 1 ? 's' : '');
+  grid.innerHTML = filtered.map(m => `
+    <div class="msg-card ${m.seen ? '' : 'unseen'}" onclick="openModal(${m.id})">
+      <div class="msg-thumb" style="background:${m.color}">
+        ${m.hasVideo ? '<div class="play-badge">▶</div>' : ''}
+        ${m.hasPhoto ? '<div class="photo-badge">📸</div>' : ''}
+        <div class="msg-avatar">${m.name[0]}</div>
+      </div>
+      <div class="msg-info">
+        <div class="msg-name">${m.name} ${m.fav ? '♥' : ''}</div>
+        <div class="msg-meta">${m.relation} · ${m.time}${m.hasVideo ? ' · ' + m.duration : ''}</div>
+        ${m.message ? `<div class="msg-preview">${m.message.substring(0,50)}...</div>` : ''}
+      </div>
+      ${!m.seen ? '<div class="new-badge">Nouveau</div>' : ''}
+    </div>
+  `).join('');
+}
+
+function filterMessages(type, btn) {
+  currentFilter = type;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  renderMessages();
+}
+
+function openModal(id) {
+  currentMsg = messages.find(m => m.id === id);
+  if (!currentMsg) return;
+  currentMsg.seen = true;
+  document.getElementById('modalAvatar').textContent = currentMsg.name[0];
+  document.getElementById('modalName').textContent = currentMsg.name;
+  document.getElementById('modalRelation').textContent = currentMsg.relation;
+  document.getElementById('favBtn').textContent = currentMsg.fav ? '♥' : '♡';
+  document.getElementById('modalMessage').textContent = currentMsg.message || '';
+  document.getElementById('modalMessage').style.display = currentMsg.message ? 'block' : 'none';
+  const vid = document.getElementById('modalVideo');
+  vid.style.display = currentMsg.hasVideo ? 'block' : 'none';
+  const img = document.getElementById('modalPhoto');
+  img.style.display = currentMsg.hasPhoto ? 'block' : 'none';
+  document.getElementById('videoModal').style.display = 'flex';
+  renderMessages();
+}
+
+function closeModal(e) {
+  if (!e || e.target === document.getElementById('videoModal') || e.currentTarget === document.querySelector('.modal-close')) {
+    document.getElementById('videoModal').style.display = 'none';
+    document.getElementById('modalVideo').pause();
+  }
+}
+
+function toggleFav() {
+  if (!currentMsg) return;
+  currentMsg.fav = !currentMsg.fav;
+  document.getElementById('favBtn').textContent = currentMsg.fav ? '♥' : '♡';
+  renderMessages();
+}
+
+function copyInviteLink() {
+  navigator.clipboard.writeText('https://memobox.fr/e/' + eventId).then(() => alert('Lien copié !'));
+}
+</script>
+</body>
+</html>

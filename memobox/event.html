@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MémoBox — Laisse ton message</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="event-page">
+
+<!-- HEADER DYNAMIQUE -->
+<div class="event-header" id="eventHeader">
+  <div class="event-header-inner">
+    <div class="event-emoji" id="eventEmoji">💍</div>
+    <div>
+      <h1 class="event-title" id="eventTitle">Chargement...</h1>
+      <p class="event-subtitle" id="eventSubtitle">Laisse un message vidéo</p>
+    </div>
+  </div>
+</div>
+
+<!-- BARRE DE PROGRESSION -->
+<div class="progress-bar">
+  <div class="progress-step active" id="ps1">
+    <div class="ps-dot">1</div>
+    <span>Toi</span>
+  </div>
+  <div class="progress-line" id="pl1"></div>
+  <div class="progress-step" id="ps2">
+    <div class="ps-dot">2</div>
+    <span>Ton message</span>
+  </div>
+  <div class="progress-line" id="pl2"></div>
+  <div class="progress-step" id="ps3">
+    <div class="ps-dot">3</div>
+    <span>Envoi</span>
+  </div>
+</div>
+
+<div class="event-container">
+
+  <!-- ÉTAPE 1 : Identité -->
+  <div class="step-panel active" id="step1">
+    <h2>Qui es-tu ?</h2>
+    <p class="step-desc">Pour que le destinataire sache de qui vient le message.</p>
+    <div class="form-group">
+      <label for="guestName">Ton prénom *</label>
+      <input type="text" id="guestName" placeholder="Ex : Marie" required>
+    </div>
+    <div class="form-group">
+      <label for="guestRelation">Ton lien avec le destinataire</label>
+      <select id="guestRelation">
+        <option value="">Choisir...</option>
+        <option>Ami(e)</option>
+        <option>Famille</option>
+        <option>Collègue</option>
+        <option>Témoin</option>
+        <option>Parrain / Marraine</option>
+        <option>Autre</option>
+      </select>
+    </div>
+    <button class="btn-gold btn-lg btn-full" onclick="goStep(2)">Continuer →</button>
+  </div>
+
+  <!-- ÉTAPE 2 : Contenu -->
+  <div class="step-panel" id="step2">
+    <h2>Ton message</h2>
+    <p class="step-desc">Vidéo, photo, texte — ou les trois !</p>
+
+    <!-- VIDÉO -->
+    <div class="media-section">
+      <div class="media-label">🎥 Vidéo</div>
+      <div class="upload-zone" id="videoZone" onclick="document.getElementById('videoInput').click()">
+        <div class="upload-icon">▶</div>
+        <div class="upload-text">Importer une vidéo</div>
+        <div class="upload-hint">MP4, MOV — max 200 Mo</div>
+        <input type="file" id="videoInput" accept="video/*" style="display:none" onchange="handleVideo(this)">
+      </div>
+      <div class="or-line"><span>ou</span></div>
+      <button class="btn-outline btn-full" id="recordBtn" onclick="toggleRecord()">
+        ⏺ Enregistrer maintenant
+      </button>
+      <div id="videoPreview" style="display:none; margin-top:12px;">
+        <video id="previewVid" controls style="width:100%; border-radius:12px;"></video>
+        <button class="btn-ghost" onclick="clearVideo()">✕ Supprimer</button>
+      </div>
+    </div>
+
+    <!-- PHOTO -->
+    <div class="media-section">
+      <div class="media-label">📸 Photo (optionnel)</div>
+      <div class="upload-zone small" onclick="document.getElementById('photoInput').click()">
+        <div class="upload-icon">🖼</div>
+        <div class="upload-text">Importer une photo</div>
+        <input type="file" id="photoInput" accept="image/*" style="display:none" onchange="handlePhoto(this)">
+      </div>
+      <div id="photoPreview" style="display:none; margin-top:12px;">
+        <img id="previewImg" style="width:100%; border-radius:12px; max-height:200px; object-fit:cover;">
+        <button class="btn-ghost" onclick="clearPhoto()">✕ Supprimer</button>
+      </div>
+    </div>
+
+    <!-- TEXTE -->
+    <div class="media-section">
+      <div class="media-label">💬 Message texte (optionnel)</div>
+      <textarea id="guestMessage" rows="3" placeholder="Quelques mots du cœur..."></textarea>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-top:8px;">
+      <button class="btn-outline" onclick="goStep(1)" style="flex:1;">← Retour</button>
+      <button class="btn-gold" onclick="goStep(3)" style="flex:2;">Continuer →</button>
+    </div>
+  </div>
+
+  <!-- ÉTAPE 3 : Confirmation -->
+  <div class="step-panel" id="step3">
+    <h2>Vérification</h2>
+    <div class="recap-card">
+      <div class="recap-row">
+        <span class="recap-label">Ton prénom</span>
+        <span class="recap-val" id="recapName">—</span>
+      </div>
+      <div class="recap-row">
+        <span class="recap-label">Lien</span>
+        <span class="recap-val" id="recapRelation">—</span>
+      </div>
+      <div class="recap-row">
+        <span class="recap-label">Vidéo</span>
+        <span class="recap-val" id="recapVideo">—</span>
+      </div>
+      <div class="recap-row">
+        <span class="recap-label">Photo</span>
+        <span class="recap-val" id="recapPhoto">—</span>
+      </div>
+      <div class="recap-row">
+        <span class="recap-label">Message</span>
+        <span class="recap-val" id="recapMsg">—</span>
+      </div>
+    </div>
+
+    <div class="rgpd-box">
+      <input type="checkbox" id="rgpdCheck">
+      <label for="rgpdCheck">J'accepte que mon message soit stocké et partagé uniquement avec le destinataire de ce MémoBox.</label>
+    </div>
+
+    <div style="display:flex; gap:10px; margin-top:16px;">
+      <button class="btn-outline" onclick="goStep(2)" style="flex:1;">← Retour</button>
+      <button class="btn-gold" onclick="submitMessage()" style="flex:2;" id="sendBtn">✨ Envoyer mon message</button>
+    </div>
+  </div>
+
+  <!-- SUCCÈS -->
+  <div class="step-panel" id="stepSuccess">
+    <div class="success-screen">
+      <div class="success-anim">🎉</div>
+      <h2 id="successTitle">Message envoyé !</h2>
+      <p id="successText">Merci pour ce beau cadeau. Le destinataire le découvrira lors d'un moment spécial.</p>
+      <div class="share-box">
+        <p>Partage la page avec d'autres proches :</p>
+        <div class="share-link" id="shareLink">memobox.fr/e/...</div>
+        <button class="btn-outline" onclick="copyLink()">Copier le lien</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// Lire l'ID de l'événement dans l'URL : /event.html?id=yacine-sarah
+const params = new URLSearchParams(window.location.search);
+const eventId = params.get('id') || 'demo';
+
+// Données des événements (en production : chargées depuis Firebase)
+const EVENTS = {
+  'demo': {
+    title: 'Mariage de Sophie & Thomas',
+    subtitle: 'Laisse un message vidéo aux mariés ✨',
+    theme: 'mariage',
+    emoji: '💍',
+    successText: 'Sophie & Thomas découvriront ton message lors de leur voyage de noces.',
+  },
+  'yacine-sarah': {
+    title: 'Mariage de Yacine & Sarah',
+    subtitle: 'Un message pour les mariés 💛',
+    theme: 'mariage',
+    emoji: '💍',
+    successText: 'Yacine & Sarah seront touchés par ton message. Merci !',
+  },
+  'lucas-bapteme': {
+    title: 'Baptême de Lucas',
+    subtitle: 'Laisse un message pour le petit Lucas 💙',
+    theme: 'bapteme',
+    emoji: '👶',
+    successText: 'Ton message pour Lucas sera conservé comme un précieux souvenir.',
+  },
+  'maman-2025': {
+    title: 'Fête des mères — Maman',
+    subtitle: 'Surprends maman avec un message vidéo 💐',
+    theme: 'fetemeres',
+    emoji: '💐',
+    successText: 'Maman sera touchée par ton message. Quel beau cadeau collectif !',
+  }
+};
+
+const event = EVENTS[eventId] || EVENTS['demo'];
+
+// Appliquer le thème
+document.getElementById('eventTitle').textContent = event.title;
+document.getElementById('eventSubtitle').textContent = event.subtitle;
+document.getElementById('eventEmoji').textContent = event.emoji;
+document.getElementById('shareLink').textContent = 'memobox.fr/e/' + eventId;
+document.getElementById('successText').textContent = event.successText;
+document.body.classList.add('theme-' + event.theme);
+document.getElementById('eventHeader').classList.add('header-' + event.theme);
+
+// Navigation entre étapes
+let currentStep = 1;
+function goStep(n) {
+  if (n === 3) fillRecap();
+  document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('step' + n).classList.add('active');
+  document.querySelectorAll('.progress-step').forEach((s, i) => {
+    s.classList.toggle('active', i < n);
+    s.classList.toggle('done', i < n - 1);
+  });
+  currentStep = n;
+  window.scrollTo(0, 0);
+}
+
+function fillRecap() {
+  document.getElementById('recapName').textContent = document.getElementById('guestName').value || '—';
+  document.getElementById('recapRelation').textContent = document.getElementById('guestRelation').value || '—';
+  document.getElementById('recapVideo').textContent = document.getElementById('videoInput').files[0] ? '✓ Ajoutée' : '—';
+  document.getElementById('recapPhoto').textContent = document.getElementById('photoInput').files[0] ? '✓ Ajoutée' : '—';
+  const msg = document.getElementById('guestMessage').value;
+  document.getElementById('recapMsg').textContent = msg ? msg.substring(0, 40) + (msg.length > 40 ? '...' : '') : '—';
+}
+
+function handleVideo(input) {
+  if (input.files[0]) {
+    const url = URL.createObjectURL(input.files[0]);
+    document.getElementById('previewVid').src = url;
+    document.getElementById('videoPreview').style.display = 'block';
+    document.getElementById('videoZone').style.display = 'none';
+  }
+}
+function clearVideo() {
+  document.getElementById('videoInput').value = '';
+  document.getElementById('videoPreview').style.display = 'none';
+  document.getElementById('videoZone').style.display = 'flex';
+}
+
+function handlePhoto(input) {
+  if (input.files[0]) {
+    const url = URL.createObjectURL(input.files[0]);
+    document.getElementById('previewImg').src = url;
+    document.getElementById('photoPreview').style.display = 'block';
+  }
+}
+function clearPhoto() {
+  document.getElementById('photoInput').value = '';
+  document.getElementById('photoPreview').style.display = 'none';
+}
+
+function toggleRecord() {
+  alert('Enregistrement direct disponible sur mobile après déploiement.');
+}
+
+function submitMessage() {
+  if (!document.getElementById('rgpdCheck').checked) {
+    alert('Merci d\'accepter les conditions avant d\'envoyer.');
+    return;
+  }
+  const btn = document.getElementById('sendBtn');
+  btn.textContent = 'Envoi en cours...';
+  btn.disabled = true;
+  // En production : upload vers Firebase Storage ici
+  setTimeout(() => {
+    document.querySelectorAll('.step-panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('stepSuccess').classList.add('active');
+    window.scrollTo(0, 0);
+  }, 1500);
+}
+
+function copyLink() {
+  navigator.clipboard.writeText(window.location.href).then(() => alert('Lien copié !'));
+}
+</script>
+</body>
+</html>

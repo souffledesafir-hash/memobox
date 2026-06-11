@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MémoBox — Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="admin-page">
+
+<!-- LOGIN ADMIN -->
+<div id="loginScreen" class="access-screen">
+  <div class="access-card">
+    <div class="access-logo">✦ MémoBox</div>
+    <h2>Espace Admin</h2>
+    <p>Réservé à Nissrine — gestion des commandes et événements.</p>
+    <div class="form-group" style="margin-top:20px;">
+      <label for="adminPass">Mot de passe</label>
+      <input type="password" id="adminPass" placeholder="••••••••" onkeydown="if(event.key==='Enter') adminLogin()">
+    </div>
+    <button class="btn-gold btn-lg btn-full" onclick="adminLogin()">Accéder au dashboard</button>
+    <div id="loginError" class="error-msg" style="display:none;">Mot de passe incorrect.</div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboardScreen" style="display:none;">
+
+  <div class="admin-nav">
+    <div class="logo">✦ MémoBox Admin</div>
+    <div style="display:flex; gap:12px; align-items:center;">
+      <span id="statBadge" class="stat-pill">0 événements</span>
+      <button class="btn-gold" onclick="showCreateModal()">+ Nouvel événement</button>
+    </div>
+  </div>
+
+  <div class="admin-container">
+
+    <!-- STATS -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-label">Événements actifs</div>
+        <div class="stat-value" id="statActive">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Messages reçus</div>
+        <div class="stat-value" id="statMessages">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">CA estimé</div>
+        <div class="stat-value" id="statCA">0 €</div>
+      </div>
+    </div>
+
+    <!-- LISTE DES ÉVÉNEMENTS -->
+    <div class="section-title">Événements en cours</div>
+    <div id="eventsList"></div>
+
+  </div>
+
+</div>
+
+<!-- MODAL CRÉER ÉVÉNEMENT -->
+<div id="createModal" class="modal" onclick="closeCreateModal(event)">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeCreateModal()">✕</button>
+    <h2 style="margin-bottom:16px;">Nouvel événement</h2>
+
+    <div class="form-group">
+      <label>Type d'événement</label>
+      <div class="theme-selector">
+        <input type="radio" name="adminTheme" id="at1" value="mariage" checked>
+        <label for="at1" class="theme-option">💍 Mariage</label>
+        <input type="radio" name="adminTheme" id="at2" value="bapteme">
+        <label for="at2" class="theme-option">👶 Baptême</label>
+        <input type="radio" name="adminTheme" id="at3" value="fetemeres">
+        <label for="at3" class="theme-option">💐 Fête des mères</label>
+        <input type="radio" name="adminTheme" id="at4" value="anniversaire">
+        <label for="at4" class="theme-option">🎂 Anniversaire</label>
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="newEventName">Nom de l'événement *</label>
+      <input type="text" id="newEventName" placeholder="Ex : Mariage de Yacine & Sarah">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="newEventDate">Date de l'événement</label>
+        <input type="date" id="newEventDate">
+      </div>
+      <div class="form-group">
+        <label for="newEventSlug">Identifiant URL *</label>
+        <input type="text" id="newEventSlug" placeholder="yacine-sarah">
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="newEventCode">Code secret destinataire *</label>
+      <input type="text" id="newEventCode" placeholder="Ex : ys2025" maxlength="8">
+    </div>
+    <div class="form-group">
+      <label for="newClientEmail">Email du client</label>
+      <input type="email" id="newClientEmail" placeholder="client@email.com">
+    </div>
+    <div class="form-group">
+      <label for="newPack">Gamme</label>
+      <select id="newPack">
+        <option value="essentiel">Essentiel — 25 €</option>
+        <option value="prestige">Prestige — 38 €</option>
+        <option value="emotion">Émotion — 32 €</option>
+      </select>
+    </div>
+    <button class="btn-gold btn-lg btn-full" onclick="createEvent()">✨ Créer l'événement</button>
+    <div id="createSuccess" class="success-msg" style="display:none;"></div>
+  </div>
+</div>
+
+<script>
+const ADMIN_PASSWORD = 'memobox2025';
+let events = [
+  { id:'demo', name:'Mariage de Sophie & Thomas', theme:'mariage', date:'2025-06-14', slug:'demo', code:'1234', pack:'prestige', messages:4, email:'sophie@email.com', active:true },
+  { id:'yacine-sarah', name:'Mariage de Yacine & Sarah', theme:'mariage', date:'2025-07-20', slug:'yacine-sarah', code:'ys2025', pack:'essentiel', messages:2, email:'yacine@email.com', active:true },
+  { id:'lucas-bapteme', name:'Baptême de Lucas', theme:'bapteme', date:'2025-08-10', slug:'lucas-bapteme', code:'lucas', pack:'emotion', messages:7, email:'lucas-parents@email.com', active:true },
+];
+
+const THEME_EMOJI = { mariage:'💍', bapteme:'👶', fetemeres:'💐', anniversaire:'🎂' };
+const PACK_PRICE = { essentiel:25, prestige:38, emotion:32 };
+
+function adminLogin() {
+  const pass = document.getElementById('adminPass').value;
+  if (pass === ADMIN_PASSWORD) {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('dashboardScreen').style.display = 'block';
+    renderDashboard();
+  } else {
+    document.getElementById('loginError').style.display = 'block';
+  }
+}
+
+function renderDashboard() {
+  const total = events.length;
+  const msgs = events.reduce((s, e) => s + e.messages, 0);
+  const ca = events.reduce((s, e) => s + PACK_PRICE[e.pack], 0);
+  document.getElementById('statActive').textContent = total;
+  document.getElementById('statMessages').textContent = msgs;
+  document.getElementById('statCA').textContent = ca + ' €';
+  document.getElementById('statBadge').textContent = total + ' événement' + (total > 1 ? 's' : '');
+
+  const list = document.getElementById('eventsList');
+  list.innerHTML = events.map(e => `
+    <div class="event-row">
+      <div class="event-row-left">
+        <div class="event-row-emoji">${THEME_EMOJI[e.theme]}</div>
+        <div>
+          <div class="event-row-name">${e.name}</div>
+          <div class="event-row-meta">${e.date} · ${e.pack} · ${e.messages} message${e.messages > 1 ? 's' : ''}</div>
+        </div>
+      </div>
+      <div class="event-row-actions">
+        <button class="btn-ghost" onclick="copyUrl('https://memobox.fr/e/${e.slug}')">🔗 Lien invités</button>
+        <button class="btn-ghost" onclick="copyUrl('https://memobox.fr/gallery.html?id=${e.slug}')">🎬 Lien destinataire</button>
+        <a href="gallery.html?id=${e.slug}" class="btn-outline" target="_blank">Voir galerie</a>
+      </div>
+    </div>
+  `).join('');
+}
+
+function showCreateModal() {
+  document.getElementById('createModal').style.display = 'flex';
+  document.getElementById('createSuccess').style.display = 'none';
+  document.getElementById('newEventName').addEventListener('input', function() {
+    const slug = this.value.toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').trim();
+    document.getElementById('newEventSlug').value = slug;
+  });
+}
+
+function closeCreateModal(e) {
+  if (!e || e.target === document.getElementById('createModal')) {
+    document.getElementById('createModal').style.display = 'none';
+  }
+}
+
+function createEvent() {
+  const name = document.getElementById('newEventName').value;
+  const slug = document.getElementById('newEventSlug').value;
+  const code = document.getElementById('newEventCode').value;
+  const theme = document.querySelector('input[name="adminTheme"]:checked').value;
+  const date = document.getElementById('newEventDate').value;
+  const email = document.getElementById('newClientEmail').value;
+  const pack = document.getElementById('newPack').value;
+  if (!name || !slug || !code) { alert('Remplis les champs obligatoires.'); return; }
+  const newEvent = { id: slug, name, theme, date, slug, code, pack, messages: 0, email, active: true };
+  events.push(newEvent);
+  renderDashboard();
+  const successEl = document.getElementById('createSuccess');
+  successEl.style.display = 'block';
+  successEl.innerHTML = `✅ Événement créé !<br>
+    <strong>Lien invités :</strong> memobox.fr/e/${slug}<br>
+    <strong>Lien destinataire :</strong> memobox.fr/gallery.html?id=${slug}<br>
+    <strong>Code secret :</strong> ${code}`;
+}
+
+function copyUrl(url) {
+  navigator.clipboard.writeText(url).then(() => alert('Lien copié !\n' + url));
+}
+</script>
+</body>
+</html>

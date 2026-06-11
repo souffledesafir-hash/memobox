@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="page-title">MémoBox</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Lato',sans-serif;background:#FDFAF6;min-height:100vh}
+
+/* THEMES */
+.theme-mariage{--primary:#1B2A4A;--secondary:#2d4278;--accent:#C9A84C;--light:#F5F0E8}
+.theme-bapteme{--primary:#1a5fa8;--secondary:#3a7bd5;--accent:#7ab3f0;--light:#EFF6FF}
+.theme-fetemeres{--primary:#7c2d5e;--secondary:#a55c82;--accent:#d4899b;--light:#FDF2F8}
+.theme-anniversaire{--primary:#9a3412;--secondary:#e67e22;--accent:#f39c12;--light:#FFF7ED}
+
+/* HERO */
+.hero{background:linear-gradient(135deg,var(--primary),var(--secondary));color:white;padding:40px 20px 32px;text-align:center;position:relative;overflow:hidden}
+.hero-deco{position:absolute;font-size:120px;opacity:.06;right:-20px;top:-20px;line-height:1}
+.hero-emoji{font-size:48px;margin-bottom:12px}
+.hero-title{font-family:'Playfair Display',serif;font-size:clamp(1.6rem,5vw,2.2rem);line-height:1.2;margin-bottom:8px}
+.hero-sub{opacity:.85;font-size:.95rem;line-height:1.6}
+.hero-date{display:inline-block;margin-top:12px;background:rgba(255,255,255,.15);padding:4px 14px;border-radius:20px;font-size:.8rem;letter-spacing:.05em}
+
+/* PROGRESS */
+.progress-bar{background:white;padding:16px 20px;border-bottom:1px solid #e8e2d9;display:flex;align-items:center;justify-content:space-between;gap:4px}
+.prog-step{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.prog-dot{width:30px;height:30px;border-radius:50%;border:2px solid #ddd;background:white;display:flex;align-items:center;justify-content:center;font-size:12px;color:#aaa;font-weight:700;transition:all .3s}
+.prog-dot.active{border-color:var(--primary);color:var(--primary)}
+.prog-dot.done{background:var(--primary);border-color:var(--primary);color:white}
+.prog-label{font-size:10px;color:#aaa;text-align:center}
+.prog-label.active{color:var(--primary);font-weight:700}
+.prog-line{height:2px;background:#eee;flex:1;margin-top:-18px;transition:background .3s}
+.prog-line.done{background:var(--primary)}
+
+/* CONTENT */
+.content{max-width:480px;margin:0 auto;padding:24px 16px}
+
+/* CARDS */
+.card{background:white;border-radius:16px;border:1px solid #e8e2d9;padding:20px;margin-bottom:16px}
+.card-title{font-size:14px;font-weight:700;color:var(--primary);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+
+/* FORM */
+label{display:block;font-size:13px;color:#555;margin-bottom:5px;font-weight:700}
+input[type=text],input[type=email],textarea{width:100%;padding:11px 14px;border:1.5px solid #e0dbd4;border-radius:10px;font-size:14px;font-family:'Lato',sans-serif;background:#FDFAF6;transition:border .2s;outline:none}
+input:focus,textarea:focus{border-color:var(--primary)}
+textarea{resize:vertical;min-height:80px}
+.field-group{margin-bottom:14px}
+
+/* UPLOAD */
+.upload-zone{border:2px dashed #ddd;border-radius:12px;padding:28px 16px;text-align:center;cursor:pointer;transition:all .2s;background:#fafafa;position:relative}
+.upload-zone:hover,.upload-zone.dragover{border-color:var(--accent);background:var(--light)}
+.upload-zone input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.upload-icon{font-size:36px;margin-bottom:8px}
+.upload-text{font-size:14px;color:#555;margin-bottom:4px;font-weight:700}
+.upload-sub{font-size:12px;color:#aaa}
+.file-preview{display:none;align-items:center;gap:10px;padding:10px 14px;background:var(--light);border-radius:10px;margin-top:10px;border:1px solid var(--accent)}
+.file-preview.show{display:flex}
+.file-name{font-size:13px;color:var(--primary);font-weight:700;flex:1}
+.file-remove{background:none;border:none;color:#aaa;cursor:pointer;font-size:18px;padding:0}
+
+/* OR */
+.or-div{display:flex;align-items:center;gap:10px;margin:14px 0;color:#bbb;font-size:12px}
+.or-div::before,.or-div::after{content:'';flex:1;height:1px;background:#e8e2d9}
+
+/* RECORD */
+.record-btn{width:100%;padding:13px;border-radius:12px;border:2px solid var(--accent);background:white;color:var(--primary);font-size:14px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s}
+.record-btn:hover{background:var(--light)}
+.record-btn.recording{background:#fee2e2;border-color:#f87171;color:#dc2626;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.7}}
+.record-timer{display:none;text-align:center;font-size:24px;font-weight:700;color:#dc2626;font-family:'Playfair Display',serif;margin:8px 0}
+
+/* PHOTO */
+.photo-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.photo-thumb{aspect-ratio:1;border-radius:8px;background:#f0ebe4;border:1px solid #e8e2d9;overflow:hidden;position:relative;cursor:pointer}
+.photo-thumb img{width:100%;height:100%;object-fit:cover}
+.photo-add{display:flex;align-items:center;justify-content:center;font-size:24px;color:#bbb;position:relative}
+.photo-add input{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+/* BTNS */
+.btn-primary{width:100%;padding:14px;border-radius:12px;border:none;background:var(--primary);color:white;font-size:15px;font-weight:700;cursor:pointer;font-family:'Lato',sans-serif;transition:opacity .2s}
+.btn-primary:hover{opacity:.9}
+.btn-primary:disabled{opacity:.5;cursor:not-allowed}
+.btn-secondary{width:100%;padding:12px;border-radius:12px;border:1.5px solid #ddd;background:white;color:#666;font-size:14px;font-weight:700;cursor:pointer;font-family:'Lato',sans-serif;margin-top:10px}
+
+/* SUCCESS */
+.success-box{text-align:center;padding:32px 20px}
+.success-icon{width:72px;height:72px;border-radius:50%;background:#d1fae5;display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 20px}
+.success-title{font-family:'Playfair Display',serif;font-size:1.6rem;color:var(--primary);margin-bottom:10px}
+.success-sub{color:#555;font-size:.95rem;line-height:1.7;margin-bottom:24px}
+.share-box{background:var(--light);border-radius:12px;padding:16px;border:1px solid var(--accent)}
+.share-url{font-size:13px;color:var(--primary);font-weight:700;word-break:break-all;margin-bottom:10px}
+.copy-btn{padding:8px 20px;border-radius:20px;border:none;background:var(--primary);color:white;font-size:13px;font-weight:700;cursor:pointer}
+
+/* COUNTER */
+.contrib-counter{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--light);border-radius:10px;margin-bottom:14px;border:1px solid var(--accent)}
+.contrib-num{font-family:'Playfair Display',serif;font-size:22px;color:var(--primary);font-weight:700}
+.contrib-label{font-size:12px;color:#666}
+
+/* HIDDEN */
+.screen{display:none}
+.screen.active{display:block}
+
+/* FOOTER */
+.page-footer{text-align:center;padding:20px;font-size:12px;color:#bbb}
+.page-footer strong{color:var(--primary)}
+</style>
+</head>
+<body>
+
+<script>
+// ═══════════════════════════════════════════
+// CONFIG — chaque page a ses propres données
+// ═══════════════════════════════════════════
+const CONFIG = {
+  id: "demo-mariage",
+  theme: "mariage",          // mariage | bapteme | fetemeres | anniversaire
+  emoji: "💍",
+  title: "Mariage de Yacine & Sarah",
+  subtitle: "Laissez un message vidéo aux mariés ✨",
+  date: "21 juin 2025",
+  shareUrl: "memobox.fr/p/demo-mariage",
+  secretCode: "YACSAR2025",   // code destinataire
+  destinataireEmail: "yacine.sarah@email.com",
+  contributions: 7            // simulé
+};
+</script>
+
+<div id="app">
+
+  <!-- HERO -->
+  <div class="hero theme-mariage" id="hero">
+    <div class="hero-deco" id="hero-deco"></div>
+    <div class="hero-emoji" id="hero-emoji"></div>
+    <div class="hero-title" id="hero-title"></div>
+    <div class="hero-sub" id="hero-subtitle"></div>
+    <div class="hero-date" id="hero-date"></div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-bar" id="progress-bar">
+    <div class="prog-step">
+      <div class="prog-dot active" id="dot-1">1</div>
+      <div class="prog-label active" id="lbl-1">Moi</div>
+    </div>
+    <div class="prog-line" id="line-1"></div>
+    <div class="prog-step">
+      <div class="prog-dot" id="dot-2">2</div>
+      <div class="prog-label" id="lbl-2">Vidéo</div>
+    </div>
+    <div class="prog-line" id="line-2"></div>
+    <div class="prog-step">
+      <div class="prog-dot" id="dot-3">3</div>
+      <div class="prog-label" id="lbl-3">Message</div>
+    </div>
+    <div class="prog-line" id="line-3"></div>
+    <div class="prog-step">
+      <div class="prog-dot" id="dot-4">✓</div>
+      <div class="prog-label" id="lbl-4">Envoyé</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ÉTAPE 1 : IDENTITÉ -->
+    <div class="screen active" id="step-1">
+      <div class="contrib-counter">
+        <div class="contrib-num" id="contrib-num">7</div>
+        <div class="contrib-label">personnes ont déjà<br>laissé un message 💌</div>
+      </div>
+      <div class="card">
+        <div class="card-title">👤 Qui êtes-vous ?</div>
+        <div class="field-group">
+          <label>Votre prénom *</label>
+          <input type="text" id="prenom" placeholder="Ex : Marie" maxlength="40">
+        </div>
+        <div class="field-group">
+          <label>Votre lien avec l'événement</label>
+          <input type="text" id="lien" placeholder="Ex : témoin de la mariée, cousin..." maxlength="60">
+        </div>
+      </div>
+      <button class="btn-primary" onclick="goStep(2)">Continuer →</button>
+    </div>
+
+    <!-- ÉTAPE 2 : VIDÉO -->
+    <div class="screen" id="step-2">
+      <div class="card">
+        <div class="card-title">🎬 Votre vidéo</div>
+        <div class="upload-zone" id="upload-zone">
+          <input type="file" accept="video/*" id="video-input" onchange="onVideoSelected(this)">
+          <div class="upload-icon">🎥</div>
+          <div class="upload-text">Importer une vidéo</div>
+          <div class="upload-sub">MP4, MOV, AVI — max 200 Mo</div>
+        </div>
+        <div class="file-preview" id="video-preview">
+          <span>🎬</span>
+          <span class="file-name" id="video-name"></span>
+          <button class="file-remove" onclick="removeVideo()">✕</button>
+        </div>
+        <div class="or-div">ou enregistrez directement</div>
+        <button class="record-btn" id="record-btn" onclick="toggleRecord()">
+          <span id="record-icon">⏺</span>
+          <span id="record-label">Enregistrer avec ma caméra</span>
+        </button>
+        <div class="record-timer" id="record-timer">00:00</div>
+      </div>
+      <button class="btn-primary" onclick="goStep(3)" id="btn-step2">Continuer →</button>
+      <button class="btn-secondary" onclick="goStep(1)">← Retour</button>
+    </div>
+
+    <!-- ÉTAPE 3 : MESSAGE + PHOTO -->
+    <div class="screen" id="step-3">
+      <div class="card">
+        <div class="card-title">💬 Votre message écrit</div>
+        <div class="field-group">
+          <label>Un mot du cœur (optionnel)</label>
+          <textarea id="message" placeholder="Félicitations ! Nous vous souhaitons tout le bonheur du monde..." rows="4"></textarea>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">📸 Ajouter des photos</div>
+        <div style="font-size:13px;color:#888;margin-bottom:10px">Jusqu'à 3 photos (optionnel)</div>
+        <div class="photo-grid" id="photo-grid">
+          <div class="photo-thumb photo-add" id="add-photo-1">
+            <span>＋</span>
+            <input type="file" accept="image/*" onchange="addPhoto(this,1)">
+          </div>
+          <div class="photo-thumb photo-add" id="add-photo-2">
+            <span>＋</span>
+            <input type="file" accept="image/*" onchange="addPhoto(this,2)">
+          </div>
+          <div class="photo-thumb photo-add" id="add-photo-3">
+            <span>＋</span>
+            <input type="file" accept="image/*" onchange="addPhoto(this,3)">
+          </div>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="submitContrib()">Envoyer mon message 💌</button>
+      <button class="btn-secondary" onclick="goStep(2)">← Retour</button>
+    </div>
+
+    <!-- ÉTAPE 4 : SUCCÈS -->
+    <div class="screen" id="step-4">
+      <div class="success-box">
+        <div class="success-icon">🎉</div>
+        <div class="success-title" id="success-title">Message envoyé !</div>
+        <p class="success-sub" id="success-sub"></p>
+        <div class="share-box">
+          <div style="font-size:12px;color:#888;margin-bottom:6px">Partagez cette page avec d'autres proches</div>
+          <div class="share-url" id="share-url-display"></div>
+          <button class="copy-btn" onclick="copyUrl()">📋 Copier le lien</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="page-footer"><strong>MémoBox</strong> — memobox.fr</div>
+
+<script>
+// INIT
+function init() {
+  const c = CONFIG;
+  document.title = c.title + " — MémoBox";
+  const themeClass = "theme-" + c.theme;
+  document.getElementById('hero').className = "hero " + themeClass;
+  document.getElementById('hero-deco').textContent = c.emoji;
+  document.getElementById('hero-emoji').textContent = c.emoji;
+  document.getElementById('hero-title').textContent = c.title;
+  document.getElementById('hero-subtitle').textContent = c.subtitle;
+  document.getElementById('hero-date').textContent = "📅 " + c.date;
+  document.getElementById('contrib-num').textContent = c.contributions;
+  document.getElementById('share-url-display').textContent = c.shareUrl;
+  const names = c.title.replace(/Mariage de |Baptême de |Fête des mères — /g,'');
+  document.getElementById('success-title').textContent = "Merci " + document.getElementById('prenom')?.value + " !";
+  document.getElementById('success-sub').textContent =
+    names + " découvriront votre message lors d'un moment très spécial. Merci pour ce beau cadeau du cœur. 💛";
+}
+
+// NAVIGATION ÉTAPES
+let currentStep = 1;
+function goStep(n) {
+  if (n === 2 && !document.getElementById('prenom').value.trim()) {
+    document.getElementById('prenom').focus();
+    document.getElementById('prenom').style.borderColor = '#f87171';
+    return;
+  }
+  document.getElementById('prenom').style.borderColor = '';
+  document.getElementById('step-' + currentStep).classList.remove('active');
+  document.getElementById('step-' + n).classList.add('active');
+  currentStep = n;
+  updateProgress(n);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function updateProgress(n) {
+  for (let i = 1; i <= 4; i++) {
+    const dot = document.getElementById('dot-' + i);
+    const lbl = document.getElementById('lbl-' + i);
+    dot.classList.remove('active','done');
+    lbl.classList.remove('active');
+    if (i < n) { dot.classList.add('done'); dot.textContent = '✓'; }
+    else if (i === n) { dot.classList.add('active'); lbl.classList.add('active'); dot.textContent = i; }
+    else { dot.textContent = i === 4 ? '✓' : i; }
+  }
+  for (let i = 1; i <= 3; i++) {
+    const line = document.getElementById('line-' + i);
+    if (line) line.classList.toggle('done', i < n);
+  }
+}
+
+// VIDÉO
+function onVideoSelected(input) {
+  if (!input.files[0]) return;
+  const name = input.files[0].name;
+  document.getElementById('video-name').textContent = name;
+  document.getElementById('video-preview').classList.add('show');
+  document.getElementById('upload-zone').style.opacity = '.5';
+}
+function removeVideo() {
+  document.getElementById('video-input').value = '';
+  document.getElementById('video-preview').classList.remove('show');
+  document.getElementById('upload-zone').style.opacity = '1';
+}
+
+// ENREGISTREMENT (simulé)
+let recording = false, timerInterval, seconds = 0;
+function toggleRecord() {
+  const btn = document.getElementById('record-btn');
+  const timer = document.getElementById('record-timer');
+  const icon = document.getElementById('record-icon');
+  const label = document.getElementById('record-label');
+  if (!recording) {
+    recording = true;
+    seconds = 0;
+    btn.classList.add('recording');
+    icon.textContent = '⏹';
+    label.textContent = 'Arrêter l\'enregistrement';
+    timer.style.display = 'block';
+    timerInterval = setInterval(() => {
+      seconds++;
+      const m = String(Math.floor(seconds/60)).padStart(2,'0');
+      const s = String(seconds%60).padStart(2,'0');
+      timer.textContent = m + ':' + s;
+    }, 1000);
+  } else {
+    recording = false;
+    clearInterval(timerInterval);
+    btn.classList.remove('recording');
+    icon.textContent = '✅';
+    label.textContent = 'Vidéo enregistrée (' + timer.textContent + ')';
+    btn.style.background = '#d1fae5';
+    btn.style.borderColor = '#34d399';
+  }
+}
+
+// PHOTOS
+function addPhoto(input, slot) {
+  if (!input.files[0]) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const el = document.getElementById('add-photo-' + slot);
+    el.innerHTML = '<img src="' + e.target.result + '" alt="photo ' + slot + '">';
+    el.classList.remove('photo-add');
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+// ENVOI
+function submitContrib() {
+  const prenom = document.getElementById('prenom').value || 'Invité';
+  document.getElementById('success-title').textContent = "Merci " + prenom + " ! 🎉";
+  document.getElementById('success-sub').textContent =
+    "Votre message a bien été envoyé. " + CONFIG.title.replace(/Mariage de |Baptême de /,'') +
+    " le découvriront lors d'un moment très spécial. Merci pour ce beau cadeau du cœur. 💛";
+  goStep(4);
+}
+
+// COPIER URL
+function copyUrl() {
+  navigator.clipboard?.writeText('https://' + CONFIG.shareUrl).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = '✅ Copié !';
+    setTimeout(() => btn.textContent = '📋 Copier le lien', 2000);
+  });
+}
+
+init();
+</script>
+</body>
+</html>

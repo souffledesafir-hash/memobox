@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MémoBox — Sacs cadeaux personnalisés</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="home-page">
+
+<nav class="navbar">
+  <div class="logo">✦ MémoBox</div>
+  <div class="nav-links">
+    <a href="#comment">Comment ça marche</a>
+    <a href="#commander" class="btn-gold">Commander</a>
+  </div>
+</nav>
+
+<section class="hero-home">
+  <div class="hero-content">
+    <div class="hero-badge">💍 Mariage &nbsp;·&nbsp; 👶 Baptême &nbsp;·&nbsp; 💐 Fête des mères</div>
+    <h1>Un cadeau qui fait<br><em>vraiment</em> pleurer de joie</h1>
+    <p class="hero-sub">Un sac cadeau personnalisé + un QR code unique. Vos proches y déposent leurs vidéos. Le destinataire les découvre dans un moment inoubliable.</p>
+    <a href="#commander" class="btn-gold btn-lg">Créer mon MémoBox →</a>
+  </div>
+  <div class="hero-visual">
+    <div class="bag-mockup">
+      <div class="bag-handle"></div>
+      <div class="bag-body">
+        <div class="bag-name">Sophie & Thomas</div>
+        <div class="bag-date">14 juin 2025</div>
+        <div class="qr-mock">
+          <div class="qr-inner">▦</div>
+          <div class="qr-label">Scannez-moi !</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="how-it-works" id="comment">
+  <h2>Comment ça marche ?</h2>
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-num">1</div>
+      <div class="step-icon">🛍️</div>
+      <h3>Tu commandes</h3>
+      <p>Tu remplis le formulaire avec le nom, la date et le thème de l'événement.</p>
+    </div>
+    <div class="step-arrow">→</div>
+    <div class="step-card">
+      <div class="step-num">2</div>
+      <div class="step-icon">📦</div>
+      <h3>Tu reçois le sac</h3>
+      <p>Le sac personnalisé est livré avec son QR code unique imprimé dessus.</p>
+    </div>
+    <div class="step-arrow">→</div>
+    <div class="step-card">
+      <div class="step-num">3</div>
+      <div class="step-icon">🎥</div>
+      <h3>Les invités filment</h3>
+      <p>Chaque invité scanne le QR code et dépose sa vidéo, photo ou message.</p>
+    </div>
+    <div class="step-arrow">→</div>
+    <div class="step-card">
+      <div class="step-num">4</div>
+      <div class="step-icon">💝</div>
+      <h3>La magie opère</h3>
+      <p>Le destinataire découvre tous les messages dans un moment inoubliable.</p>
+    </div>
+  </div>
+</section>
+
+<section class="order-section" id="commander">
+  <div class="order-card">
+    <h2>Créer mon MémoBox</h2>
+    <p class="order-sub">Remplis le formulaire — je te contacte sous 24h pour confirmer ta commande.</p>
+    <form id="orderForm" onsubmit="submitOrder(event)">
+      <div class="form-group">
+        <label>Type d'événement</label>
+        <div class="theme-selector">
+          <input type="radio" name="theme" id="t1" value="mariage" checked>
+          <label for="t1" class="theme-option">💍 Mariage</label>
+          <input type="radio" name="theme" id="t2" value="bapteme">
+          <label for="t2" class="theme-option">👶 Baptême</label>
+          <input type="radio" name="theme" id="t3" value="fetemeres">
+          <label for="t3" class="theme-option">💐 Fête des mères</label>
+          <input type="radio" name="theme" id="t4" value="anniversaire">
+          <label for="t4" class="theme-option">🎂 Anniversaire</label>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="eventName">Nom de l'événement</label>
+          <input type="text" id="eventName" placeholder="Ex : Mariage de Sophie & Thomas" required>
+        </div>
+        <div class="form-group">
+          <label for="eventDate">Date de l'événement</label>
+          <input type="date" id="eventDate" required>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="clientName">Ton prénom et nom</label>
+          <input type="text" id="clientName" placeholder="Ex : Marie Dupont" required>
+        </div>
+        <div class="form-group">
+          <label for="clientEmail">Ton email</label>
+          <input type="email" id="clientEmail" placeholder="marie@email.com" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="deliveryAddress">Adresse de livraison</label>
+        <input type="text" id="deliveryAddress" placeholder="12 rue des Roses, 34000 Montpellier" required>
+      </div>
+      <div class="form-group">
+        <label for="msgperso">Message personnalisé sur le sac (optionnel)</label>
+        <textarea id="msgperso" rows="2" placeholder="Ex : Avec tout notre amour..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Gamme choisie</label>
+        <div class="pack-selector">
+          <label class="pack-option">
+            <input type="radio" name="pack" value="essentiel" checked>
+            <div class="pack-card">
+              <div class="pack-name">Essentiel</div>
+              <div class="pack-price">25 €</div>
+              <div class="pack-desc">Sac + QR code 6 mois</div>
+            </div>
+          </label>
+          <label class="pack-option">
+            <input type="radio" name="pack" value="prestige">
+            <div class="pack-card">
+              <div class="pack-name">Prestige</div>
+              <div class="pack-price">38 €</div>
+              <div class="pack-desc">Sac premium + QR 12 mois</div>
+            </div>
+          </label>
+          <label class="pack-option">
+            <input type="radio" name="pack" value="emotion">
+            <div class="pack-card">
+              <div class="pack-name">Émotion</div>
+              <div class="pack-price">32 €</div>
+              <div class="pack-desc">Sac + QR + carte manuscrite</div>
+            </div>
+          </label>
+        </div>
+      </div>
+      <button type="submit" class="btn-gold btn-lg btn-full" id="submitBtn">✨ Envoyer ma commande</button>
+      <div id="orderSuccess" class="success-msg" style="display:none;">🎉 Commande reçue ! Je te contacte dans les 24h pour confirmer.</div>
+    </form>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="logo">✦ MémoBox</div>
+  <p>Montpellier, France &nbsp;·&nbsp; contact@memobox.fr</p>
+  <p style="font-size:12px; margin-top:8px; opacity:0.5;">© 2025 MémoBox — Tous droits réservés</p>
+</footer>
+
+<script>
+function submitOrder(e) {
+  e.preventDefault();
+  const btn = document.getElementById('submitBtn');
+  btn.textContent = 'Envoi en cours...';
+  btn.disabled = true;
+  setTimeout(() => {
+    document.getElementById('orderSuccess').style.display = 'block';
+    btn.style.display = 'none';
+  }, 1200);
+}
+</script>
+</body>
+</html>
